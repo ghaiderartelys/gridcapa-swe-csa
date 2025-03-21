@@ -66,7 +66,7 @@ deploy_image:
   script:
     - echo "Building docker image for version $POM_VERSION";
     - docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}";
-    - docker build --push -t "${CI_REGISTRY}/rao/swe-csa-runner-with-griffin:$POM_VERSION" -f Dockerfile --build-arg JAR_FILE=./csa-runner-app/target/gridcapa-csa-runner-app-$POM_VERSION.jar  .;
+    - docker build --push -t "${CI_REGISTRY}/rao/swe-csa-runner-with-griffin:$POM_VERSION" -f Dockerfile --build-arg JAR_FILE=./csa-runner-app/target/csa-runner-app-$POM_VERSION.jar  .;
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
     when: always
