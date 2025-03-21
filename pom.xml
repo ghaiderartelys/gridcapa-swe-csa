@@ -39,9 +39,19 @@
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
 
         <!-- ARTELYS DEPENDENCIES -->
-        <powsybl-griffin.version>1.14.0-SWE.3</powsybl-griffin.version>
+        <powsybl-griffin.version>1.14.0-SWE.4</powsybl-griffin.version>
     </properties>
-
+    <repositories>
+        <repository>
+            <id>artifactory-public</id>
+            <url>https://artifactory.artelys.com/artifactory/cornet-release-local</url>
+        </repository>
+        <!-- Maven Central Repository -->
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+    </repositories>
     <distributionManagement>
         <repository>
             <id>artifactory</id>
@@ -130,12 +140,6 @@
                 <version>${farao.dependencies.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
-            </dependency>
-
-            <dependency>
-                <groupId>com.artelys</groupId>
-                <artifactId>powsybl-griffin-rao</artifactId>
-                <version>${powsybl-griffin.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
