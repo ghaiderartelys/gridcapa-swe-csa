@@ -41,12 +41,12 @@ maven_deploy:
   script:
     - POM_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
     - echo "POM_VERSION=$POM_VERSION" >> build.env
-    - 'mvn clean package'
+    - 'mvn $MAVEN_CLI_OPTS deploy -s ci_settings.xml'
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
     when: always
     paths:
-      - target/
+      - csa-runner-app/target/
     reports:
       dotenv:
         - build.env
@@ -71,7 +71,7 @@ deploy_image:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
     when: always
     paths:
-      - target/
+      - csa-runner-app/target/
     reports:
       dotenv:
         - build.env
