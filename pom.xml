@@ -15,7 +15,7 @@
     <name>gridcapa-swe-csa</name>
     <description>Service responsible for running a dichotomy process for swe csa based on a network, a crac and a timestamp,
         and returns the best rao result while taking into account some dichotomy stop criterion from configurations.
-    All files transfers pass through amazon s3 buckets, and request/response of this microservice are in json api format.
+        All files transfers pass through amazon s3 buckets, and request/response of this microservice are in json api format.
     </description>
 
     <modules>
@@ -38,8 +38,24 @@
         <awaitility.version>3.0.0</awaitility.version>
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
 
+        <!-- ARTELYS DEPENDENCIES -->
+        <powsybl-griffin.version>1.14.0-SWE.3</powsybl-griffin.version>
     </properties>
 
+    <distributionManagement>
+        <repository>
+            <id>artifactory</id>
+            <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
+            <!--            URL AVAILABLE ONLY WITH ARTELYS VPN-->
+            <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
+        </repository>
+        <snapshotRepository>
+            <id>artifactory</id>
+            <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
+            <!--            URL AVAILABLE ONLY WITH ARTELYS VPN-->
+            <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
+        </snapshotRepository>
+    </distributionManagement>
     <build>
         <pluginManagement>
             <plugins>
@@ -114,6 +130,12 @@
                 <version>${farao.dependencies.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
+            </dependency>
+
+            <dependency>
+                <groupId>com.artelys</groupId>
+                <artifactId>powsybl-griffin-rao</artifactId>
+                <version>${powsybl-griffin.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

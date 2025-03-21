@@ -39,12 +39,17 @@ maven_deploy:
   tags:
     - docker
   script:
+    - POM_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+    - echo "POM_VERSION=$POM_VERSION" >> build.env
     - 'mvn clean package'
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
     when: always
     paths:
       - target/
+    reports:
+      dotenv:
+        - build.env
     expire_in: 1 day
 
 deploy_image:
@@ -61,10 +66,13 @@ deploy_image:
   script:
     - echo "Building docker image for version $POM_VERSION";
     - docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}";
-    - docker build --push -t "${CI_REGISTRY}/rao/swe-csa-runner-with-griffin-app:$POM_VERSION" -f Dockerfile --build-arg JAR_FILE=./target/gridcapa-csa-runner-app-$POM_VERSION.jar  .;
+    - docker build --push -t "${CI_REGISTRY}/rao/swe-csa-runner-with-griffin:$POM_VERSION" -f Dockerfile --build-arg JAR_FILE=./csa-runner-app/target/gridcapa-csa-runner-app-$POM_VERSION.jar  .;
   artifacts:
     name: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
     when: always
     paths:
       - target/
+    reports:
+      dotenv:
+        - build.env
     expire_in: 1 day
