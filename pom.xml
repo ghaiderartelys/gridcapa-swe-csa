@@ -39,7 +39,7 @@
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
 
         <!-- ARTELYS DEPENDENCIES -->
-        <powsybl-griffin.version>1.14.0-SWE-CSA</powsybl-griffin.version>
+        <powsybl-griffin.version>1.15.0-SWE-CSA-3.0.1</powsybl-griffin.version>
     </properties>
     <repositories>
         <repository>
