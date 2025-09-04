@@ -6,11 +6,11 @@ import com.farao_community.farao.swe_csa.api.exception.CsaInvalidDataException;
 import com.farao_community.farao.swe_csa.api.resource.CsaRequest;
 import com.farao_community.farao.swe_csa.api.resource.CsaResponse;
 import com.farao_community.farao.swe_csa.api.resource.Status;
-
 import com.farao_community.farao.swe_csa.app.dichotomy.DichotomyDirection;
-import com.farao_community.farao.swe_csa.app.dichotomy.FinalResult;
 import com.farao_community.farao.swe_csa.app.dichotomy.DichotomyRunner;
+import com.farao_community.farao.swe_csa.app.dichotomy.FinalResult;
 import com.farao_community.farao.swe_csa.app.s3.S3ArtifactsAdapter;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.slf4j.Logger;
 import org.slf4j.MDC;
 import org.springframework.cloud.stream.function.StreamBridge;
@@ -30,6 +30,8 @@ public class RequestService {
     private final S3ArtifactsAdapter s3ArtifactsAdapter;
     private final Logger businessLogger;
     private final InterruptionService interruptionService;
+//    @Autowired
+//    private Tracer tracer;
 
     public RequestService(StreamBridge streamBridge, DichotomyRunner dichotomyRunner, S3ArtifactsAdapter s3ArtifactsAdapter, Logger businessLogger, InterruptionService interruptionService) {
         this.streamBridge = streamBridge;
@@ -39,6 +41,7 @@ public class RequestService {
         this.interruptionService = interruptionService;
     }
 
+    @WithSpan("launchCsaRequest")
     public byte[] launchCsaRequest(byte[] req) {
         byte[] resultBytes;
         CsaRequest csaRequest = jsonApiConverter.fromJsonMessage(req, CsaRequest.class);

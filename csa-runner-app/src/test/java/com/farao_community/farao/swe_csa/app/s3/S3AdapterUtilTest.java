@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 
 class S3AdapterUtilTest {
+
     @Test
     void checkBucketCreatedCorrectly() {
         try {

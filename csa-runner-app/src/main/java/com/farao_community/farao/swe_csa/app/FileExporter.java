@@ -6,9 +6,14 @@ import com.powsybl.commons.datasource.MemDataSource;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
+import io.opentelemetry.instrumentation.annotations.SpanAttribute;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.springframework.stereotype.Service;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 
 @Service
@@ -23,7 +28,8 @@ public class FileExporter {
         this.s3ArtifactsAdapter = s3ArtifactsAdapter;
     }
 
-    public String saveNetworkInArtifact(String taskId, Network network, String networkFilePath) {
+    @WithSpan("saveNetworkInArtifact")
+    public String saveNetworkInArtifact(@SpanAttribute("taskId") String taskId, Network network, @SpanAttribute("networkFilePath") String networkFilePath) {
         MemDataSource memDataSource = new MemDataSource();
         network.write(IIDM_EXPORT_FORMAT, new Properties(), memDataSource);
         try (InputStream is = memDataSource.newInputStream("", IIDM_EXTENSION)) {
@@ -34,7 +40,8 @@ public class FileExporter {
         return s3ArtifactsAdapter.generatePreSignedUrl(networkFilePath);
     }
 
-    public void saveRaoResultInArtifact(String destinationPath, RaoResult raoResult, Crac crac) {
+    @WithSpan("saveRaoResultInArtifact")
+    public void saveRaoResultInArtifact(@SpanAttribute("destinationPath") String destinationPath, RaoResult raoResult, Crac crac) {
         ByteArrayOutputStream outputStreamRaoResult = new ByteArrayOutputStream();
         Properties propertiesAmperes = new Properties();
         propertiesAmperes.setProperty("rao-result.export.json.flows-in-amperes", "true");

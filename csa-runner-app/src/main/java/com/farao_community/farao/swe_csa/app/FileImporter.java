@@ -13,11 +13,16 @@ import com.powsybl.openrao.commons.OpenRaoException;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.raoapi.json.JsonRaoParameters;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
+import io.opentelemetry.instrumentation.annotations.SpanAttribute;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -38,7 +43,8 @@ public class FileImporter {
         this.s3ArtifactsAdapter = s3ArtifactsAdapter;
     }
 
-    public Crac importCrac(String taskId, String cracFileUrl, Network network) {
+    @WithSpan("importCrac")
+    public Crac importCrac(@SpanAttribute("taskId") String taskId, @SpanAttribute("cracFileUrl") String cracFileUrl, Network network) {
         try {
             return Crac.read(getFileNameFromUrl(taskId, cracFileUrl), openUrlStream(taskId, cracFileUrl), network);
         } catch (OpenRaoException | CsaInvalidDataException | IOException e) {
@@ -47,7 +53,8 @@ public class FileImporter {
         }
     }
 
-    public Network importNetwork(String taskId, String networkFileUrl) {
+    @WithSpan("importNetwork")
+    public Network importNetwork(@SpanAttribute("taskId") String taskId, @SpanAttribute("networkFileUrl") String networkFileUrl) {
         try {
             return Network.read(getFileNameFromUrl(taskId, networkFileUrl), openUrlStream(taskId, networkFileUrl));
         } catch (Exception e) {
@@ -56,7 +63,8 @@ public class FileImporter {
         }
     }
 
-    public String uploadRaoParameters(Instant utcInstant) {
+    @WithSpan("uploadRaoParameters")
+    public String uploadRaoParameters(@SpanAttribute("instant") Instant utcInstant) {
         String raoParametersFilePath = String.format("configurations/rao-parameters-%s", HOURLY_NAME_FORMATTER.format(utcInstant).concat(".json"));
         RaoParameters raoParameters = RaoParameters.load();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -84,8 +92,9 @@ public class FileImporter {
         }
     }
 
-    public ZonalData<Scalable> getZonalData(String taskId, Instant instant, String glskUri, Network network) {
-        try {
+    @WithSpan("getZonalData")
+    public ZonalData<Scalable> getZonalData(@SpanAttribute("taskId") String taskId, @SpanAttribute("instant") Instant instant, @SpanAttribute("glskUri") String glskUri, Network network) {
+        try  {
             GlskDocumentImporter glskDocumentImporter = GlskDocumentImporters.findImporter(openUrlStream(taskId, glskUri));
             GlskDocument glskDocument = glskDocumentImporter.importGlsk(openUrlStream(taskId, glskUri));
             businessLogger.info("Glsk document imported");
