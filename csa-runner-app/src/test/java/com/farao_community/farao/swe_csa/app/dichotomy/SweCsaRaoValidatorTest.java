@@ -6,7 +6,6 @@ import com.farao_community.farao.swe_csa.api.exception.CsaInternalException;
 import com.farao_community.farao.swe_csa.api.resource.CsaRequest;
 import com.farao_community.farao.swe_csa.app.FileExporter;
 import com.farao_community.farao.swe_csa.app.FileImporter;
-import com.farao_community.farao.swe_csa.app.s3.S3AdapterUtil;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.crac.api.Instant;
@@ -14,37 +13,44 @@ import com.powsybl.openrao.data.crac.api.State;
 import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
+import java.net.URISyntaxException;
+import java.nio.file.Paths;
 import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 
 @SpringBootTest
+@EnableAspectJAutoProxy(exposeProxy = true)
 class SweCsaRaoValidatorTest {
 
     @Autowired
     FileImporter fileImporter;
 
-    @Mock
+    @MockitoBean
     FileExporter fileExporter;
 
-    @Mock
+    @MockitoBean
     RaoRunnerClient raoRunnerClient;
 
+    @Autowired
+    private SweCsaRaoValidator sweCsaRaoValidator;
+
     @Test
-    void testGetBorderFlowCnecs() {
-        Network network = Network.read(getClass().getResource("/rao_inputs/network.xiidm").getPath());
+    void testGetBorderFlowCnecs() throws URISyntaxException {
+        Network network = Network.read(
+            Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
         Crac crac = fileImporter.importCrac("taskId", Objects.requireNonNull(getClass().getResource("/rao_inputs/crac.json")).toString(), network);
 
         Set<FlowCnec> cnecsPtEs = SweCsaRaoValidator.getBorderFlowCnecs(crac, "PT-ES");
@@ -56,7 +62,6 @@ class SweCsaRaoValidatorTest {
 
     @Test
     void testGetFlowCnecShortestMargin() {
-        SweCsaRaoValidator sweCsaRaoValidator = new SweCsaRaoValidator(fileExporter, raoRunnerClient, LoggerFactory.getLogger(SweCsaRaoValidatorTest.class));
         RaoResult raoResult = Mockito.mock(RaoResult.class);
         Mockito.when(raoResult.getMargin(any(), (FlowCnec) any(), any()))
             .then(i -> {
@@ -91,11 +96,10 @@ class SweCsaRaoValidatorTest {
     }
 
     @Test
-    void testValidateNetworkRaoFailureResponse() {
-        Network network = Network.read(getClass().getResource("/rao_inputs/network.xiidm").getPath());
+    void testValidateNetworkRaoFailureResponse() throws URISyntaxException {
+        Network network = Network.read(Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
         Crac crac = fileImporter.importCrac("taskId", Objects.requireNonNull(getClass().getResource("/rao_inputs/crac.json")).toString(), network);
 
-        SweCsaRaoValidator sweCsaRaoValidator = new SweCsaRaoValidator(fileExporter, raoRunnerClient, LoggerFactory.getLogger(S3AdapterUtil.class));
         Mockito.when(raoRunnerClient.runRao(any())).thenReturn(new RaoFailureResponse.Builder().withId("id").withErrorMessage("errorMessage").build());
         assertThrows(CsaInternalException.class, () -> sweCsaRaoValidator.validateNetworkForPortugueseBorder(network, crac, "", null, new RaoParameters(),
             new CsaRequest("id", "2024-12-01T15:30:00Z", "", "", "", ""), "raoParametersUrl", new CounterTradingValues(0.0, 0.0)));

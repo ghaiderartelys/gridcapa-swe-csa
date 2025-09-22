@@ -1,6 +1,6 @@
 package com.farao_community.farao.swe_csa.app.s3;
 
-import io.minio.*;
+import io.minio.MinioClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 

@@ -15,6 +15,10 @@
     <name>CSA runner application</name>
     <packaging>jar</packaging>
 
+    <properties>
+        <opentelemetry.version>1.53.0</opentelemetry.version>
+    </properties>
+
     <build>
         <plugins>
             <plugin>
@@ -44,7 +48,29 @@
                     </archive>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>pl.project13.maven</groupId>
+                <artifactId>git-commit-id-plugin</artifactId>
+                <version>4.9.10</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/application.yml</include>
+                    <include>**/application-*.yml</include>
+                </includes>
+            </resource>
+        </resources>
     </build>
 
 
@@ -202,6 +228,62 @@
             <artifactId>powsybl-griffin-rao-glsk</artifactId>
             <version>${powsybl-griffin.version}</version>
         </dependency>
+
+        <!-- OPEN TELEMETRY -->
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk-logs</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk-metrics</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk-logs</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-otlp</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <artifactId>opentelemetry-spring-boot-starter</artifactId>
+            <version>2.7.0</version> <!-- check latest -->
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-sdk-extension-autoconfigure</artifactId>
+        </dependency>
+
+<!--        &lt;!&ndash;        <dependency>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <groupId>io.opentelemetry.instrumentation</groupId>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <artifactId>opentelemetry-reactor-3.1</artifactId>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <version>2.7.0-alpha</version>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <scope>runtime</scope>&ndash;&gt;-->
+<!--        &lt;!&ndash;        </dependency>&ndash;&gt;-->
+
+
     </dependencies>
 
 </project>

@@ -1,6 +1,8 @@
 package com.farao_community.farao.swe_csa.app.s3;
 
 import io.minio.MinioClient;
+import io.opentelemetry.instrumentation.annotations.SpanAttribute;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -27,12 +29,14 @@ public class S3ArtifactsAdapter {
         S3AdapterUtil.createBucketIfDoesNotExist(minioClient, bucket);
     }
 
-    public void uploadFile(String pathDestination, InputStream sourceInputStream) {
+    @WithSpan("uploadFileToS3")
+    public void uploadFile(@SpanAttribute("pathDestination") String pathDestination, InputStream sourceInputStream) {
         createBucketIfDoesNotExist();
         S3AdapterUtil.uploadFile(minioClient, basePath + "/" + pathDestination, sourceInputStream, bucket);
     }
 
-    public String generatePreSignedUrl(String minioPath) {
+    @WithSpan("generatePreSignedUrl")
+    public String generatePreSignedUrl(@SpanAttribute("minioPath") String minioPath) {
         return S3AdapterUtil.generatePreSignedUrl(minioClient, basePath + "/" + minioPath, bucket);
     }
 
