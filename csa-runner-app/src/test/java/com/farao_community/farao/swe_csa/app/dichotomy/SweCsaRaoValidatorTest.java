@@ -14,6 +14,8 @@ import com.powsybl.openrao.data.crac.api.State;
 import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
+import java.net.URISyntaxException;
+import java.nio.file.Paths;
 import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -43,8 +45,9 @@ class SweCsaRaoValidatorTest {
     RaoRunnerClient raoRunnerClient;
 
     @Test
-    void testGetBorderFlowCnecs() {
-        Network network = Network.read(getClass().getResource("/rao_inputs/network.xiidm").getPath());
+    void testGetBorderFlowCnecs() throws URISyntaxException {
+        Network network = Network.read(
+            Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
         Crac crac = fileImporter.importCrac("taskId", Objects.requireNonNull(getClass().getResource("/rao_inputs/crac.json")).toString(), network);
 
         Set<FlowCnec> cnecsPtEs = SweCsaRaoValidator.getBorderFlowCnecs(crac, "PT-ES");
@@ -91,8 +94,8 @@ class SweCsaRaoValidatorTest {
     }
 
     @Test
-    void testValidateNetworkRaoFailureResponse() {
-        Network network = Network.read(getClass().getResource("/rao_inputs/network.xiidm").getPath());
+    void testValidateNetworkRaoFailureResponse() throws URISyntaxException {
+        Network network = Network.read(Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
         Crac crac = fileImporter.importCrac("taskId", Objects.requireNonNull(getClass().getResource("/rao_inputs/crac.json")).toString(), network);
 
         SweCsaRaoValidator sweCsaRaoValidator = new SweCsaRaoValidator(fileExporter, raoRunnerClient, LoggerFactory.getLogger(S3AdapterUtil.class));
