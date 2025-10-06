@@ -77,14 +77,17 @@ logback:
     routing-key: "#"
 
 management:
-  tracing:
-    enabled: true
-  otel:
-    tracing:
-      sampler: always_on
+  tracing.enabled: true
+  otel.tracing.sampler: always_on
+
+otel.exporter.otlp.endpoint: http://otel-collector:4317
 
 logging:
   level:
-    io.opentelemetry: DEBUG
+    root: info
+    org.springframework: info
+    io.opentelemetry: info
+    com.farao_community: debug
+    com.powsybl: debug
 
 
