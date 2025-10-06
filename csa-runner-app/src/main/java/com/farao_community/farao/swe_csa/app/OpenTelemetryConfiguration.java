@@ -23,6 +23,9 @@ public class OpenTelemetryConfiguration {
     @Value("${spring.application.git.version}")
     String gitVersion;
 
+    @Value("${otel.exporter.otlp.endpoint}")
+    private String otlpEndpoint;
+
     @Bean
     public OpenTelemetry openTelemetry(SdkTracerProvider tracerProvider) {
         return OpenTelemetrySdk.builder()
@@ -32,7 +35,7 @@ public class OpenTelemetryConfiguration {
 
     @Bean
     public OtlpGrpcSpanExporter otlpGrpcSpanExporter() {
-        return OtlpGrpcSpanExporter.builder().build();
+        return OtlpGrpcSpanExporter.builder().setEndpoint(otlpEndpoint).build();
     }
 
     @Bean
