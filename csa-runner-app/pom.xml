@@ -108,6 +108,7 @@
         <dependency>
             <groupId>com.powsybl</groupId>
             <artifactId>open-rao-rao-api</artifactId>
+            <version>6.6.0-OTEL1-20251017.082000-5</version>
         </dependency>
         <dependency>
             <groupId>com.powsybl</groupId>
