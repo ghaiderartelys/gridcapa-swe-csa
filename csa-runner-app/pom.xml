@@ -177,6 +177,34 @@
             <artifactId>awaitility</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- ARTELYS DEPENDENCIES -->
+        <dependency>
+            <groupId>com.artelys</groupId>
+            <artifactId>powsybl-griffin-rao-ras</artifactId>
+            <version>${powsybl-griffin.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.artelys</groupId>
+            <artifactId>powsybl-griffin-rao-crac</artifactId>
+            <version>${powsybl-griffin.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.artelys</groupId>
+            <artifactId>powsybl-griffin-rao-change-batch</artifactId>
+            <version>${powsybl-griffin.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.artelys</groupId>
+            <artifactId>powsybl-griffin-como</artifactId>
+            <version>${powsybl-griffin.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.artelys</groupId>
+            <artifactId>powsybl-griffin-rao-glsk</artifactId>
+            <version>${powsybl-griffin.version}</version>
+        </dependency>
+
     </dependencies>
 
 </project>
