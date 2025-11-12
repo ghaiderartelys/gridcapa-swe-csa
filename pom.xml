@@ -116,4 +116,32 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <profiles>
+        <profile>
+            <id>artelys</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <repositories>
+                <repository>
+                    <id>artelys-repo</id>
+                    <url>https://artifactory.artelys.com/artifactory/cornet-release-local</url>
+                </repository>
+                <repository>
+                    <id>central</id>
+                    <url>https://repo.maven.apache.org/maven2</url>
+                </repository>
+            </repositories>
+            <distributionManagement>
+                <repository>
+                    <id>artelys-release</id>
+                    <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
+                    <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
+                </repository>
+            </distributionManagement>
+        </profile>
+
+    </profiles>
+
 </project>
