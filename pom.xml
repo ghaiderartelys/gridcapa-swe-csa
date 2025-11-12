@@ -10,12 +10,12 @@
     </parent>
 
     <artifactId>gridcapa-swe-csa</artifactId>
-    <version>2.6.2-GRIFFIN</version>
+    <version>2.6.4</version>
     <packaging>pom</packaging>
     <name>gridcapa-swe-csa</name>
     <description>Service responsible for running a dichotomy process for swe csa based on a network, a glsk, two crac files one for pt-es border and one for fr-es border and a timestamp,
         it returns the best rao result for each border while taking into account some dichotomy stop criterion from configurations.
-        All files transfers pass through amazon s3 buckets, and request/response of this microservice are in json api format.
+    All files transfers pass through amazon s3 buckets, and request/response of this microservice are in json api format.
     </description>
 
     <modules>
@@ -37,35 +37,8 @@
         <logstash.version>7.0.1</logstash.version>
         <awaitility.version>3.0.0</awaitility.version>
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
-
-        <!-- ARTELYS DEPENDENCIES -->
-        <powsybl-griffin.version>1.15.0-SWE-CSA-3.1.0</powsybl-griffin.version>
     </properties>
-    <repositories>
-        <repository>
-            <id>artifactory-public</id>
-            <url>https://artifactory.artelys.com/artifactory/cornet-release-local</url>
-        </repository>
-        <!-- Maven Central Repository -->
-        <repository>
-            <id>central</id>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </repository>
-    </repositories>
-    <distributionManagement>
-        <repository>
-            <id>artifactory</id>
-            <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
-            <!--            URL AVAILABLE ONLY WITH ARTELYS VPN-->
-            <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
-        </repository>
-        <snapshotRepository>
-            <id>artifactory</id>
-            <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
-            <!--            URL AVAILABLE ONLY WITH ARTELYS VPN-->
-            <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
-        </snapshotRepository>
-    </distributionManagement>
+
     <build>
         <pluginManagement>
             <plugins>

@@ -6,7 +6,7 @@
     <parent>
         <artifactId>gridcapa-swe-csa</artifactId>
         <groupId>com.farao-community.farao</groupId>
-        <version>2.6.2-GRIFFIN</version>
+        <version>2.6.4</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -176,31 +176,6 @@
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.artelys</groupId>
-            <artifactId>powsybl-griffin-rao-ras</artifactId>
-            <version>${powsybl-griffin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.artelys</groupId>
-            <artifactId>powsybl-griffin-rao-crac</artifactId>
-            <version>${powsybl-griffin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.artelys</groupId>
-            <artifactId>powsybl-griffin-rao-change-batch</artifactId>
-            <version>${powsybl-griffin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.artelys</groupId>
-            <artifactId>powsybl-griffin-como</artifactId>
-            <version>${powsybl-griffin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.artelys</groupId>
-            <artifactId>powsybl-griffin-rao-glsk</artifactId>
-            <version>${powsybl-griffin.version}</version>
         </dependency>
     </dependencies>
 
