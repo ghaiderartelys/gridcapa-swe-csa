@@ -125,7 +125,7 @@
             </activation>
             <repositories>
                 <repository>
-                    <id>artelys-repo</id>
+                    <id>artifactory-public</id>
                     <url>https://artifactory.artelys.com/artifactory/cornet-release-local</url>
                 </repository>
                 <repository>
@@ -135,7 +135,7 @@
             </repositories>
             <distributionManagement>
                 <repository>
-                    <id>artelys-release</id>
+                    <id>artifactory</id>
                     <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
                     <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
                 </repository>
