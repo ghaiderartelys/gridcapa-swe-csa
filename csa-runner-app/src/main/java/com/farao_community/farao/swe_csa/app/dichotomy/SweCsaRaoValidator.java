@@ -159,7 +159,7 @@ public class SweCsaRaoValidator {
     private RaoRequest buildRaoRequest(@SpanAttribute("stepFolder") String stepFolder, @SpanAttribute("timestamp") String timestamp, @SpanAttribute("taskId") String taskId, Network network, @SpanAttribute("cracUrl") String cracUrl, @SpanAttribute("raoParametersUrl") String raoParametersUrl, @SpanAttribute("border") String border) {
         String scaledNetworkPath = generateScaledNetworkPath(network, timestamp, stepFolder);
         String scaledNetworkPreSignedUrl = fileExporter.saveNetworkInArtifact(taskId, network, scaledNetworkPath);
-        String raoResultDestination = generateArtifactsFolder(timestamp, stepFolder);
+        String raoResultDestination = generateBorderRaoResultPath(border, timestamp, stepFolder);
         return new RaoRequest.RaoRequestBuilder()
             .withId(taskId)
             .withRunId(taskId)
@@ -174,6 +174,10 @@ public class SweCsaRaoValidator {
     private String generateArtifactsFolder(String timestamp, String stepFolder) {
         OffsetDateTime offsetDateTime = OffsetDateTime.parse(timestamp);
         return "artifacts" + "/" + offsetDateTime.getYear() + "/" + offsetDateTime.getMonthValue() + "/" + offsetDateTime.getDayOfMonth() + "/" + offsetDateTime.getHour() + "_" + offsetDateTime.getMinute() + "/" + stepFolder;
+    }
+
+    private String generateBorderRaoResultPath(String border, String timestamp, String stepFolder) {
+        return generateArtifactsFolder(timestamp, stepFolder) + "/" + border;
     }
 
     private String generateScaledNetworkPath(Network network, String timestamp, String stepFolder) {
