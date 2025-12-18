@@ -39,7 +39,7 @@
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
 
         <!-- ARTELYS DEPENDENCIES -->
-        <powsybl-griffin.version>1.15.1-SWE-CSA-4.1.0-OPENTEL</powsybl-griffin.version>
+        <powsybl-griffin.version>1.15.1-SWE-CSA-4.1.2</powsybl-griffin.version>
     </properties>
 
     <build>
