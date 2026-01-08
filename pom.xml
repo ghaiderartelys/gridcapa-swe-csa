@@ -10,7 +10,7 @@
     </parent>
 
     <artifactId>gridcapa-swe-csa</artifactId>
-    <version>2.7.0-SNAPSHOT</version>
+    <version>2.6.6.0-GRIFFIN</version>
     <packaging>pom</packaging>
     <name>gridcapa-swe-csa</name>
     <description>Service responsible for running a dichotomy process for swe csa based on a network, a glsk, two crac files one for pt-es border and one for fr-es border and a timestamp,
@@ -37,6 +37,9 @@
         <logstash.version>7.0.1</logstash.version>
         <awaitility.version>3.0.0</awaitility.version>
         <jackson.datatype.version>2.12.2</jackson.datatype.version>
+
+        <!-- ARTELYS DEPENDENCIES -->
+        <powsybl-griffin.version>1.15.1-SWE-CSA-4.1.6</powsybl-griffin.version>
     </properties>
 
     <build>
@@ -116,4 +119,32 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <profiles>
+        <profile>
+            <id>artelys</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <repositories>
+                <repository>
+                    <id>artifactory-public</id>
+                    <url>https://artifactory.artelys.com/artifactory/cornet-release-local</url>
+                </repository>
+                <repository>
+                    <id>central</id>
+                    <url>https://repo.maven.apache.org/maven2</url>
+                </repository>
+            </repositories>
+            <distributionManagement>
+                <repository>
+                    <id>artifactory</id>
+                    <name>Artelys S.A.S Artifactory SWE CSA AND LTCC Releases Repository</name>
+                    <url>http://artifactory.artelys.lan/artifactory/cornet-release-local</url>
+                </repository>
+            </distributionManagement>
+        </profile>
+
+    </profiles>
+
 </project>

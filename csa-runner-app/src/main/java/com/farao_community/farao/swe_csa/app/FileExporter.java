@@ -26,6 +26,7 @@ public class FileExporter {
     public String saveNetworkInArtifact(String taskId, Network network, String networkFilePath) {
         MemDataSource memDataSource = new MemDataSource();
         network.write(IIDM_EXPORT_FORMAT, new Properties(), memDataSource);
+        //TODO use tempfile
         try (InputStream is = memDataSource.newInputStream("", IIDM_EXTENSION)) {
             s3ArtifactsAdapter.uploadFile(networkFilePath, is);
         } catch (IOException e) {
