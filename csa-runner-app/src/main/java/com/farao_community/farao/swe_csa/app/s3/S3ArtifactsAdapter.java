@@ -1,15 +1,14 @@
 package com.farao_community.farao.swe_csa.app.s3;
 
+import com.farao_community.farao.swe_csa.app.utils.TmpFile;
 import io.minio.MinioClient;
 import io.opentelemetry.instrumentation.annotations.SpanAttribute;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.time.OffsetDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
-
-import java.io.InputStream;
-import java.time.OffsetDateTime;
 
 @Component
 public class S3ArtifactsAdapter {
@@ -30,13 +29,12 @@ public class S3ArtifactsAdapter {
     }
 
     @WithSpan("uploadFileToS3")
-    public void uploadFile(@SpanAttribute("pathDestination") String pathDestination, InputStream sourceInputStream) {
-        createBucketIfDoesNotExist();
-        S3AdapterUtil.uploadFile(minioClient, basePath + "/" + pathDestination, sourceInputStream, bucket);
+    public void uploadFile(@SpanAttribute("pathDestination") String pathDestination, TmpFile source) {
+        S3AdapterUtil.uploadFile(minioClient, basePath + "/" + pathDestination, source.readStream(), bucket, source.getFileSize());
     }
 
     @WithSpan("generatePreSignedUrl")
-    public String generatePreSignedUrl(@SpanAttribute("minioPath") String minioPath) {
+    public String generatePreSignedUrl(@SpanAttribute("minioPath")String minioPath) {
         return S3AdapterUtil.generatePreSignedUrl(minioClient, basePath + "/" + minioPath, bucket);
     }
 

@@ -78,7 +78,7 @@ public class DichotomyRunner {
     public FinalResult runDichotomy(CsaRequest csaRequest, @SpanAttribute("ptEsRaoResultDestinationPath") String ptEsRaoResultDestinationPath, @SpanAttribute("frEsRaoResultDestinationPath") String frEsRaoResultDestinationPath) throws GlskLimitationException, ShiftingException {
         RaoParameters raoParameters = RaoParameters.load();
         Instant instant = Instant.parse(csaRequest.getBusinessTimestamp());
-        String raoParametersUrl = fileImporter.uploadRaoParameters(instant);
+        String raoParametersUrl = fileExporter.uploadRaoParameters(instant);
         Network network = fileImporter.importNetwork(csaRequest.getId(), csaRequest.getGridModelUri());
         Crac cracPtEs = fileImporter.importCrac(csaRequest.getId(), csaRequest.getPtEsCracFileUri(), network);
         Crac cracFrEs = fileImporter.importCrac(csaRequest.getId(), csaRequest.getFrEsCracFileUri(), network);
