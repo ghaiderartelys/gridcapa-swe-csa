@@ -42,13 +42,6 @@
         <powsybl-griffin.version>1.15.1-SWE-CSA-4.1.6</powsybl-griffin.version>
     </properties>
 
-    <build>
-        <pluginManagement>
-            <plugins>
-            </plugins>
-        </pluginManagement>
-    </build>
-
     <dependencyManagement>
         <dependencies>
             <!-- BUSINESS DEPENDENCIES -->
