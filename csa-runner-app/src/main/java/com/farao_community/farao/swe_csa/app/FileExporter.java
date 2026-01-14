@@ -33,12 +33,26 @@ public class FileExporter {
 
     @WithSpan("saveNetworkInArtifact")
     public String saveNetworkInArtifact(@SpanAttribute("taskId") String taskId, Network network, @SpanAttribute("networkFilePath") String networkFilePath) {
-        try (var tmp = new TmpFile()) {
+        try (var tmp = new NemoTmpFile()) {
             network.write(IIDM_EXPORT_FORMAT, new Properties(), tmp.getTempFile().toPath());
             s3ArtifactsAdapter.uploadFile(networkFilePath, tmp);
             return s3ArtifactsAdapter.generatePreSignedUrl(networkFilePath);
         } catch (IOException e) {
             throw new RuntimeException("Error uploading network", e);
+        }
+    }
+
+    public static class NemoTmpFile extends TmpFile {
+
+        public NemoTmpFile() throws IOException {
+            super();
+            // we just want the file name, but the file must not exist
+            getTempFile().delete();
+        }
+
+        @Override
+        public String getFileExtension() {
+            return ".xiidm";
         }
     }
 
