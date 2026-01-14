@@ -1,13 +1,13 @@
 package com.farao_community.farao.swe_csa.app.s3;
 
 import com.farao_community.farao.swe_csa.api.exception.CsaInternalException;
-import io.minio.*;
+import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
 import io.minio.http.Method;
-import org.apache.commons.io.FilenameUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -15,6 +15,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 public final class S3AdapterUtil {
 
@@ -43,7 +47,7 @@ public final class S3AdapterUtil {
             createBucketIfDoesNotExist(minioClient, bucket);
             minioClient.putObject(PutObjectArgs.builder().bucket(bucket).object(pathDestination).stream(sourceInputStream, fileSize, 50000000).build());
         } catch (Exception e) {
-            LOGGER.error("Error uploading: " + e.getMessage(), e);
+            LOGGER.error("Error uploading to " +  pathDestination + ": " + e.getMessage(), e);
             throw new CsaInternalException(MDC.get("gridcapaTaskId"), String.format("Exception occurred while uploading file: %s, to minio server", pathDestination));
         }
     }
