@@ -1,5 +1,9 @@
 package com.farao_community.farao.swe_csa.app.dichotomy;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+
 import com.farao_community.farao.rao_runner.api.resource.RaoFailureResponse;
 import com.farao_community.farao.rao_runner.starter.RaoRunnerClient;
 import com.farao_community.farao.swe_csa.api.exception.CsaInternalException;
@@ -15,21 +19,17 @@ import com.powsybl.openrao.data.raoresult.api.RaoResult;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
-import org.apache.commons.lang3.tuple.Pair;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import org.apache.commons.lang3.tuple.Pair;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 
 @SpringBootTest
 @EnableAspectJAutoProxy(exposeProxy = true)
@@ -49,8 +49,7 @@ class SweCsaRaoValidatorTest {
 
     @Test
     void testGetBorderFlowCnecs() throws URISyntaxException {
-        Network network = Network.read(
-            Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
+        Network network = Network.read(Paths.get(getClass().getResource("/rao_inputs/network.xiidm").toURI()));
         Crac crac = fileImporter.importCrac("taskId", Objects.requireNonNull(getClass().getResource("/rao_inputs/crac.json")).toString(), network);
 
         Set<FlowCnec> cnecsPtEs = SweCsaRaoValidator.getBorderFlowCnecs(crac, "PT-ES");
@@ -62,6 +61,7 @@ class SweCsaRaoValidatorTest {
 
     @Test
     void testGetFlowCnecShortestMargin() {
+        SweCsaRaoValidator sweCsaRaoValidator = new SweCsaRaoValidator(fileExporter, raoRunnerClient, LoggerFactory.getLogger(SweCsaRaoValidatorTest.class));
         RaoResult raoResult = Mockito.mock(RaoResult.class);
         Mockito.when(raoResult.getMargin(any(), (FlowCnec) any(), any()))
             .then(i -> {
