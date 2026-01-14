@@ -50,8 +50,8 @@ public class FileImporter {
         }
     }
 
-   //TODO use TmpFile instead
-  private InputStream openUrlStream(String taskId, String urlString) {
+    //TODO use TmpFile instead
+    private InputStream openUrlStream(String taskId, String urlString) {
         try {
             URL url = new URI(urlString).toURL();
             return url.openStream(); // NOSONAR
@@ -69,7 +69,7 @@ public class FileImporter {
         }
     }
 
-  @WithSpan("getZonalData")
+    @WithSpan("getZonalData")
     public ZonalData<Scalable> getZonalData(String taskId, Instant instant, String glskUri, Network network) {
         try {
             GlskDocumentImporter glskDocumentImporter = GlskDocumentImporters.findImporter(openUrlStream(taskId, glskUri));
