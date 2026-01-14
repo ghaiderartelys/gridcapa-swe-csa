@@ -37,12 +37,13 @@ public final class S3AdapterUtil {
         }
     }
 
-    public static void uploadFile(MinioClient minioClient, String pathDestination, InputStream sourceInputStream, String bucket) {
+    public static void uploadFile(MinioClient minioClient, String pathDestination, InputStream sourceInputStream, String bucket, long fileSize) {
+        LOGGER.debug("Uploading file. Path={}. Size={}", pathDestination, fileSize);
         try {
             createBucketIfDoesNotExist(minioClient, bucket);
-            minioClient.putObject(PutObjectArgs.builder().bucket(bucket).object(pathDestination).stream(sourceInputStream, -1, 50000000).build());
+            minioClient.putObject(PutObjectArgs.builder().bucket(bucket).object(pathDestination).stream(sourceInputStream, fileSize, 50000000).build());
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            LOGGER.error("Error uploading: " + e.getMessage(), e);
             throw new CsaInternalException(MDC.get("gridcapaTaskId"), String.format("Exception occurred while uploading file: %s, to minio server", pathDestination));
         }
     }
