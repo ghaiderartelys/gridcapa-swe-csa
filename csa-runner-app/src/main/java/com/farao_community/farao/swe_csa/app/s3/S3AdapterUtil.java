@@ -10,12 +10,17 @@ import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.errors.ErrorResponseException;
+import io.minio.errors.MinioException;
 import io.minio.http.Method;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -78,7 +83,7 @@ public final class S3AdapterUtil {
                 // Copy tmp object to final bucket. this is atomic, last writer wins
                 var tmpSource = CopySource.builder().bucket(bucket).object(tmpKey).build();
                 var copyOperation = CopyObjectArgs.builder().bucket(bucket).object(pathDestination).source(tmpSource).build();
-                minioClient.copyObject(copyOperation);
+                safeCopy(minioClient, copyOperation);
 
             } finally {
                 try {
@@ -96,6 +101,33 @@ public final class S3AdapterUtil {
             LOGGER.error("Error uploading to {}: {}", pathDestination, e.getMessage(), e);
             throw new CsaInternalException(MDC.get("gridcapaTaskId"), String.format("Exception occurred while uploading file: %s, to minio server", pathDestination));
         }
+    }
+
+    private static void safeCopy(MinioClient minioClient, CopyObjectArgs copyArgs)
+        throws MinioException, InterruptedException, IOException, NoSuchAlgorithmException, InvalidKeyException {
+
+        long maxWaitMillis = 3 * 60 * 1000;
+        long waitMillis = 500;
+        long startTime = System.currentTimeMillis();
+
+        while (true) {
+            try {
+                minioClient.copyObject(copyArgs);
+                break;
+            } catch (ErrorResponseException e) {
+                if ("OperationAborted".equalsIgnoreCase(e.errorResponse().code())) {
+                    long elapsed = System.currentTimeMillis() - startTime;
+                    if (elapsed >= maxWaitMillis) {
+                        throw new RuntimeException("Copy timeout", e);
+                    }
+                    LOGGER.debug("OperationAborted. Will retrying in {} ms", waitMillis);
+                    Thread.sleep(waitMillis);
+                } else {
+                    throw e;
+                }
+            }
+        }
+
     }
 
     protected static String getUploadTmpPath(String pathDestination) {
