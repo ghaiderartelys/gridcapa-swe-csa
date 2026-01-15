@@ -33,8 +33,6 @@ public final class S3AdapterUtil {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(S3AdapterUtil.class);
 
-    private static final String TMP_BUCKET = "csa-runner-tmp";
-
     private static final int DEFAULT_DOWNLOAD_LINK_EXPIRY_IN_DAYS = 7;
 
     public static void createBucketIfDoesNotExist(MinioClient minioClient, String bucket) {
@@ -60,29 +58,29 @@ public final class S3AdapterUtil {
         final String tmpKey = getUploadTmpPath(pathDestination);
         final long partSize = 50 * 1024 * 1024; // 50 MB
 
+        createBucketIfDoesNotExist(minioClient, bucket);
+
         try {
 
             try {
 
                 // Upload into temporary bucket. this is parallel-safe
                 LOGGER.debug("Using TMP file: {}", tmpKey);
-                createBucketIfDoesNotExist(minioClient, TMP_BUCKET);
                 try (InputStream in = sourceInputStream) {
-                    var uploadOperation = PutObjectArgs.builder().bucket(TMP_BUCKET).object(tmpKey)
+                    var uploadOperation = PutObjectArgs.builder().bucket(bucket).object(tmpKey)
                         .stream(in, fileSize, partSize).build();
                     minioClient.putObject(uploadOperation);
                 }
 
                 // Copy tmp object to final bucket. this is atomic, last writer wins
-                createBucketIfDoesNotExist(minioClient, bucket);
-                var tmpSource = CopySource.builder().bucket(TMP_BUCKET).object(tmpKey).build();
+                var tmpSource = CopySource.builder().bucket(bucket).object(tmpKey).build();
                 var copyOperation = CopyObjectArgs.builder().bucket(bucket).object(pathDestination).source(tmpSource).build();
                 minioClient.copyObject(copyOperation);
 
             } finally {
                 try {
                     // Delete temp object
-                    var deleteOperation = RemoveObjectArgs.builder().bucket(TMP_BUCKET).object(tmpKey).build();
+                    var deleteOperation = RemoveObjectArgs.builder().bucket(bucket).object(tmpKey).build();
                     minioClient.removeObject(deleteOperation);
                 } catch (Exception e) {
                     LOGGER.warn("Error removing TMP file", e);
@@ -103,7 +101,7 @@ public final class S3AdapterUtil {
         String month = String.format("%02d", today.getMonthValue());
         String day = String.format("%02d", today.getDayOfMonth());
         var rand = UUID.randomUUID().toString().replace("-", "").substring(12);
-        return String.format("uploads_%s%s%s_%s.%s", year, month, day, rand, pathDestination);
+        return String.format("tmp/uploads/%s%s%s/%s.%s", year, month, day, rand, pathDestination);
     }
 
     public static String generatePreSignedUrl(MinioClient minioClient, String minioPath, String bucket) {

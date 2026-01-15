@@ -46,20 +46,12 @@ class S3AdapterUtilTest {
             S3AdapterUtil.uploadFile(minioClient, "/path", new ByteArrayInputStream(content.getBytes()), "bucket", content.length());
             InOrder inOrder = Mockito.inOrder(minioClient);
 
-            // tmp bucket
-            inOrder.verify(minioClient, Mockito.times(1))
-                .bucketExists(Mockito.argThat(assertTmpBucketExistsArgs()));
-            inOrder.verify(minioClient, Mockito.times(1))
-                .makeBucket(Mockito.argThat(assertMakeTmpBucketArgs()));
-
-            inOrder.verify(minioClient, Mockito.times(1)).putObject(Mockito.any());
-
-            // bucket
             inOrder.verify(minioClient, Mockito.times(1))
                 .bucketExists(Mockito.argThat(assertBucketExistsArgs()));
             inOrder.verify(minioClient, Mockito.times(1))
                 .makeBucket(Mockito.argThat(assertMakeBucketArgs()));
 
+            inOrder.verify(minioClient, Mockito.times(1)).putObject(Mockito.any());
             inOrder.verify(minioClient, Mockito.times(1)).copyObject(Mockito.any());
             inOrder.verify(minioClient, Mockito.times(1)).removeObject(Mockito.any());
 
@@ -75,14 +67,6 @@ class S3AdapterUtilTest {
 
     private ArgumentMatcher<MakeBucketArgs> assertMakeBucketArgs() {
         return makeBucketArgs -> makeBucketArgs.bucket().equals("bucket");
-    }
-
-    private ArgumentMatcher<BucketExistsArgs> assertTmpBucketExistsArgs() {
-        return bucketExistsArgs -> bucketExistsArgs.bucket().equals("csa-runner-tmp");
-    }
-
-    private ArgumentMatcher<MakeBucketArgs> assertMakeTmpBucketArgs() {
-        return makeBucketArgs -> makeBucketArgs.bucket().equals("csa-runner-tmp");
     }
 
     private ArgumentMatcher<PutObjectArgs> assertPutObjectArgs() {
@@ -107,7 +91,7 @@ class S3AdapterUtilTest {
     void shouldCreateTmpFilename() {
         var tmp = S3AdapterUtil.getUploadTmpPath("myfile.pdf");
         // uploads_20260115_41f580ab12ab891ac75b.myfile.pdf
-        Assertions.assertTrue(Pattern.matches("uploads_\\d{8}_[a-z0-9]{20,}\\.myfile\\.pdf", tmp));
+        Assertions.assertTrue(Pattern.matches("tmp/uploads/\\d{8}/[a-z0-9]{20,}\\.myfile\\.pdf", tmp));
     }
 
 }
