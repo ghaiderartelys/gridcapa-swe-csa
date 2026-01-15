@@ -90,8 +90,8 @@ class S3AdapterUtilTest {
     @Test
     void shouldCreateTmpFilename() {
         var tmp = S3AdapterUtil.getUploadTmpPath("myfile.pdf");
-        // uploads_20260115_41f580ab12ab891ac75b.myfile.pdf
-        Assertions.assertTrue(Pattern.matches("tmp/uploads/\\d{8}/[a-z0-9]{20,}\\.myfile\\.pdf", tmp));
+        //tmp/uploads/20260115125809715/4ae0bac8f1d4cc99dcb5.myfile.pdf
+        Assertions.assertTrue(Pattern.matches("tmp/uploads/\\d{17}/[a-z0-9]{20,}\\.myfile\\.pdf", tmp));
     }
 
 }

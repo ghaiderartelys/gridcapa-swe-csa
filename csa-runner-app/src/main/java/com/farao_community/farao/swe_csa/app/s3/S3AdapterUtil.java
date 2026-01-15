@@ -16,7 +16,8 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -32,6 +33,8 @@ public final class S3AdapterUtil {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(S3AdapterUtil.class);
+
+    private static final DateTimeFormatter UPLOAD_TMP_NAME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
 
     private static final int DEFAULT_DOWNLOAD_LINK_EXPIRY_IN_DAYS = 7;
 
@@ -96,12 +99,9 @@ public final class S3AdapterUtil {
     }
 
     protected static String getUploadTmpPath(String pathDestination) {
-        LocalDate today = LocalDate.now();
-        String year = String.valueOf(today.getYear());
-        String month = String.format("%02d", today.getMonthValue());
-        String day = String.format("%02d", today.getDayOfMonth());
+        String now = LocalDateTime.now().format(UPLOAD_TMP_NAME_FORMAT);
         var rand = UUID.randomUUID().toString().replace("-", "").substring(12);
-        return String.format("tmp/uploads/%s%s%s/%s.%s", year, month, day, rand, pathDestination);
+        return String.format("tmp/uploads/%s/%s.%s", now, rand, pathDestination);
     }
 
     public static String generatePreSignedUrl(MinioClient minioClient, String minioPath, String bucket) {
