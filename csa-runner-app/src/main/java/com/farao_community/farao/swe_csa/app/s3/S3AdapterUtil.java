@@ -83,7 +83,7 @@ public final class S3AdapterUtil {
                 // Copy tmp object to final bucket. this is atomic, last writer wins
                 var tmpSource = CopySource.builder().bucket(bucket).object(tmpKey).build();
                 var copyOperation = CopyObjectArgs.builder().bucket(bucket).object(pathDestination).source(tmpSource).build();
-                safeCopy(minioClient, copyOperation);
+                safeCopy(minioClient, copyOperation, pathDestination);
 
             } finally {
                 try {
@@ -103,15 +103,19 @@ public final class S3AdapterUtil {
         }
     }
 
-    private static void safeCopy(MinioClient minioClient, CopyObjectArgs copyArgs)
-        throws MinioException, InterruptedException, IOException, NoSuchAlgorithmException, InvalidKeyException {
+    private static void safeCopy(MinioClient minioClient, CopyObjectArgs copyArgs, String key)
+        throws MinioException, IOException, NoSuchAlgorithmException, InvalidKeyException {
 
         long maxWaitMillis = 3 * 60 * 1000;
         long waitMillis = 500;
         long startTime = System.currentTimeMillis();
+        long numRetries = 0;
 
         while (true) {
             try {
+                if (numRetries > 0) {
+                    LOGGER.debug("Retrying copy operation for file {}. RetryCount={}", key, numRetries);
+                }
                 minioClient.copyObject(copyArgs);
                 break;
             } catch (ErrorResponseException e) {
@@ -120,7 +124,8 @@ public final class S3AdapterUtil {
                     if (elapsed >= maxWaitMillis) {
                         throw new RuntimeException("Copy timeout", e);
                     }
-                    LOGGER.debug("OperationAborted. Will retry in {} ms", waitMillis);
+                    LOGGER.debug("OperationAborted for file {}. Will retry in {} ms", waitMillis, key);
+                    numRetries++;
                     sleep(waitMillis);
                 } else {
                     throw e;
