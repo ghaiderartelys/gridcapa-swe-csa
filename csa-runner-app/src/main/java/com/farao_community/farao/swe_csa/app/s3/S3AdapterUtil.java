@@ -2,18 +2,23 @@ package com.farao_community.farao.swe_csa.app.s3;
 
 import com.farao_community.farao.swe_csa.api.exception.CsaInternalException;
 import io.minio.BucketExistsArgs;
+import io.minio.CopyObjectArgs;
+import io.minio.CopySource;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import io.minio.http.Method;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
@@ -28,6 +33,8 @@ public final class S3AdapterUtil {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(S3AdapterUtil.class);
 
+    private static final String TMP_BUCKET = "csa-runner-tmp";
+
     private static final int DEFAULT_DOWNLOAD_LINK_EXPIRY_IN_DAYS = 7;
 
     public static void createBucketIfDoesNotExist(MinioClient minioClient, String bucket) {
@@ -41,15 +48,62 @@ public final class S3AdapterUtil {
         }
     }
 
+    /**
+     * Note: sourceInputStream will be closed after uploading
+     *
+     */
     public static void uploadFile(MinioClient minioClient, String pathDestination, InputStream sourceInputStream, String bucket, long fileSize) {
-        LOGGER.debug("Uploading file. Path={}. Size={}", pathDestination, fileSize);
+
+        var startedAt = System.currentTimeMillis();
+        LOGGER.debug("Uploading file. Bucket={}. Path={}. Size={}", bucket, pathDestination, fileSize);
+
+        final String tmpKey = getUploadTmpPath(pathDestination);
+        final long partSize = 50 * 1024 * 1024; // 50 MB
+
         try {
-            createBucketIfDoesNotExist(minioClient, bucket);
-            minioClient.putObject(PutObjectArgs.builder().bucket(bucket).object(pathDestination).stream(sourceInputStream, fileSize, 50000000).build());
+
+            try {
+
+                // Upload into temporary bucket. this is parallel-safe
+                LOGGER.debug("Using TMP file: {}", tmpKey);
+                createBucketIfDoesNotExist(minioClient, TMP_BUCKET);
+                try (InputStream in = sourceInputStream) {
+                    var uploadOperation = PutObjectArgs.builder().bucket(TMP_BUCKET).object(tmpKey)
+                        .stream(in, fileSize, partSize).build();
+                    minioClient.putObject(uploadOperation);
+                }
+
+                // Copy tmp object to final bucket. this is atomic, last writer wins
+                createBucketIfDoesNotExist(minioClient, bucket);
+                var tmpSource = CopySource.builder().bucket(TMP_BUCKET).object(tmpKey).build();
+                var copyOperation = CopyObjectArgs.builder().bucket(bucket).object(pathDestination).source(tmpSource).build();
+                minioClient.copyObject(copyOperation);
+
+            } finally {
+                try {
+                    // Delete temp object
+                    var deleteOperation = RemoveObjectArgs.builder().bucket(TMP_BUCKET).object(tmpKey).build();
+                    minioClient.removeObject(deleteOperation);
+                } catch (Exception e) {
+                    LOGGER.warn("Error removing TMP file", e);
+                }
+            }
+
+            LOGGER.debug("Upload done. Destination={}. Size={}. Time={}", pathDestination, fileSize, System.currentTimeMillis() - startedAt);
+
         } catch (Exception e) {
-            LOGGER.error("Error uploading to " +  pathDestination + ": " + e.getMessage(), e);
+            LOGGER.error("Error uploading to {}: {}", pathDestination, e.getMessage(), e);
             throw new CsaInternalException(MDC.get("gridcapaTaskId"), String.format("Exception occurred while uploading file: %s, to minio server", pathDestination));
         }
+    }
+
+    protected static String getUploadTmpPath(String pathDestination) {
+        LocalDate today = LocalDate.now();
+        String year = String.valueOf(today.getYear());
+        String month = String.format("%02d", today.getMonthValue());
+        String day = String.format("%02d", today.getDayOfMonth());
+        var rand = UUID.randomUUID().toString().replace("-", "").substring(12);
+        return String.format("uploads_%s%s%s_%s.%s", year, month, day, rand, pathDestination);
     }
 
     public static String generatePreSignedUrl(MinioClient minioClient, String minioPath, String bucket) {

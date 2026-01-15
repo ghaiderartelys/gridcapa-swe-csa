@@ -4,6 +4,7 @@ import com.farao_community.farao.swe_csa.app.utils.TmpFile;
 import io.minio.MinioClient;
 import io.opentelemetry.instrumentation.annotations.SpanAttribute;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.io.InputStream;
 import java.time.OffsetDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,14 @@ public class S3ArtifactsAdapter {
 
     public void createBucketIfDoesNotExist() {
         S3AdapterUtil.createBucketIfDoesNotExist(minioClient, bucket);
+    }
+
+    /**
+     * File content must be smaller than 5 MB. Just call if you are absolutely sure about that, otherwise call uploadFile passing TmpFile instead of InputStream
+     */
+    @WithSpan("uploadFileToS3")
+    public void uploadSmallFile(@SpanAttribute("pathDestination") String pathDestination, InputStream sourceInputStream) {
+        S3AdapterUtil.uploadFile(minioClient, basePath + "/" + pathDestination, sourceInputStream, bucket, -1);
     }
 
     @WithSpan("uploadFileToS3")
