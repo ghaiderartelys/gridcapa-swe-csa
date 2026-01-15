@@ -120,14 +120,23 @@ public final class S3AdapterUtil {
                     if (elapsed >= maxWaitMillis) {
                         throw new RuntimeException("Copy timeout", e);
                     }
-                    LOGGER.debug("OperationAborted. Will retrying in {} ms", waitMillis);
-                    Thread.sleep(waitMillis);
+                    LOGGER.debug("OperationAborted. Will retry in {} ms", waitMillis);
+                    sleep(waitMillis);
                 } else {
                     throw e;
                 }
             }
         }
 
+    }
+
+    public static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
     }
 
     protected static String getUploadTmpPath(String pathDestination) {
