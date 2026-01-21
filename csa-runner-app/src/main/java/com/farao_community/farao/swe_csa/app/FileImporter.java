@@ -32,8 +32,8 @@ public class FileImporter {
 
     @WithSpan("importCrac")
     public Crac importCrac(String taskId, String cracFileUrl, Network network) {
-        try {
-            return Crac.read(getFileNameFromUrl(taskId, cracFileUrl), openUrlStream(taskId, cracFileUrl), network);
+        try (var is = openUrlStream(taskId, cracFileUrl)) {
+            return Crac.read(getFileNameFromUrl(taskId, cracFileUrl), is, network);
         } catch (OpenRaoException | CsaInvalidDataException | IOException e) {
             String message = String.format("Exception occurred while importing CRAC file %s", getFileNameFromUrl(taskId, cracFileUrl));
             throw new CsaInvalidDataException(taskId, message, e);
@@ -42,15 +42,14 @@ public class FileImporter {
 
     @WithSpan("importNetwork")
     public Network importNetwork(String taskId, String networkFileUrl) {
-        try {
-            return Network.read(getFileNameFromUrl(taskId, networkFileUrl), openUrlStream(taskId, networkFileUrl));
+        try (var is = openUrlStream(taskId, networkFileUrl)) {
+            return Network.read(getFileNameFromUrl(taskId, networkFileUrl), is);
         } catch (Exception e) {
             String message = String.format("Exception occurred while importing network %s", getFileNameFromUrl(taskId, networkFileUrl));
             throw new CsaInvalidDataException(taskId, message, e);
         }
     }
 
-    //TODO use TmpFile instead
     private InputStream openUrlStream(String taskId, String urlString) {
         try {
             URL url = new URI(urlString).toURL();
@@ -71,11 +70,13 @@ public class FileImporter {
 
     @WithSpan("getZonalData")
     public ZonalData<Scalable> getZonalData(String taskId, Instant instant, String glskUri, Network network) {
-        try {
-            GlskDocumentImporter glskDocumentImporter = GlskDocumentImporters.findImporter(openUrlStream(taskId, glskUri));
-            GlskDocument glskDocument = glskDocumentImporter.importGlsk(openUrlStream(taskId, glskUri));
-            businessLogger.info("Glsk document imported");
-            return glskDocument.getZonalScalable(network, instant);
+        try (var is1 = openUrlStream(taskId, glskUri)) {
+            GlskDocumentImporter glskDocumentImporter = GlskDocumentImporters.findImporter(is1);
+            try (var is2 = openUrlStream(taskId, glskUri)) {
+                GlskDocument glskDocument = glskDocumentImporter.importGlsk(is2);
+                businessLogger.info("Glsk document imported");
+                return glskDocument.getZonalScalable(network, instant);
+            }
         } catch (Exception e) {
             businessLogger.error("Glsk document couldn't be imported, as a backup solution Scalable proportional to network generators will be used");
             return SweCsaZonalData.getZonalData(network);
