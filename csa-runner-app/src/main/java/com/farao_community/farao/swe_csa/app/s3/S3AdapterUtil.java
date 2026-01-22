@@ -64,7 +64,7 @@ public final class S3AdapterUtil {
         LOGGER.debug("Uploading file. Bucket={}. Path={}. Size={}", bucket, pathDestination, fileSize);
 
         final String tmpKey = getUploadTmpPath(pathDestination);
-        final long partSize = 50 * 1024 * 1024; // 50 MB
+        final long partSize = 2 * 1024 * 1024; // 50 MB
 
         createBucketIfDoesNotExist(minioClient, bucket);
 
