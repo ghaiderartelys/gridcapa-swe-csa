@@ -25,7 +25,7 @@
 
     <properties>
         <!-- BUSINESS DEPENDENCIES -->
-        <farao.dependencies.version>1.43.0</farao.dependencies.version>
+        <farao.dependencies.version>1.46.0</farao.dependencies.version>
         <gridcapa.rao.runner.version>1.42.0-OPENTEL-SNAPSHOT</gridcapa.rao.runner.version>
         <gridcapa.swe.commons.version>1.40.0</gridcapa.swe.commons.version>
 
