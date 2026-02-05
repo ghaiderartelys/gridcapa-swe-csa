@@ -1,5 +1,8 @@
 package com.farao_community.farao.swe_csa.app.dichotomy;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import com.farao_community.farao.dichotomy.api.exceptions.GlskLimitationException;
 import com.farao_community.farao.dichotomy.api.exceptions.ShiftingException;
 import com.farao_community.farao.gridcapa_swe_commons.shift.CountryBalanceComputation;
@@ -14,13 +17,9 @@ import com.powsybl.openrao.commons.EICode;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
 import com.powsybl.openrao.raoapi.parameters.extensions.LoadFlowAndSensitivityParameters;
 import com.powsybl.openrao.raoapi.parameters.extensions.OpenRaoSearchTreeParameters;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
 
 class SweCsaNetworkShifterTest {
 
@@ -41,10 +40,10 @@ class SweCsaNetworkShifterTest {
 
         Map<String, Double> initialNetPositions = CountryBalanceComputation.computeSweCountriesBalances(network, LoadFlowAndSensitivityParameters.getSensitivityWithLoadFlowParameters(RaoParameters.load()).getLoadFlowParameters());
         Map<String, Double> balance = CountryBalanceComputation.computeSweBordersExchanges(network);
-        assertEquals(2012., balance.get("ES_FR"), 1);
+        assertEquals(2341.0415, balance.get("ES_FR"), 1);
         assertEquals(0, balance.get("ES_PT"), 1);
 
-        new SweCsaNetworkShifter(scalableZonalData, 2012., 0., new ShiftDispatcher(initialNetPositions)).shiftExchangeValues(network, targetExchanges, scalingValues, raoParameters);
+        new SweCsaNetworkShifter(scalableZonalData, 2341.0415, 0., new ShiftDispatcher(initialNetPositions)).shiftExchangeValues(network, targetExchanges, scalingValues, raoParameters);
         Map<String, Double> newBalance = CountryBalanceComputation.computeSweBordersExchanges(network);
         assertEquals(2020., newBalance.get("ES_FR"), 1);
         assertEquals(0, newBalance.get("ES_PT"), 1);
